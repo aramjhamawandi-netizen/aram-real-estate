@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#132b27">
+<title>ARAM REAL ESTATE</title>
+<style>
+:root{--bg:#f4f6f5;--card:#fff;--ink:#172522;--muted:#71807b;--green:#173b33;--line:#e4eae7;--gold:#c6a56a;--red:#b64242;--orange:#a86a16}*{box-sizing:border-box}body{margin:0;background:var(--bg);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Tahoma,Arial,sans-serif;color:var(--ink)}header{background:linear-gradient(135deg,#102c26,#285348);color:white;padding:25px 18px 22px;border-radius:0 0 24px 24px}header small{color:#c8d8d2;letter-spacing:1px}header h1{font-size:23px;margin:7px 0 4px}header p{margin:0;color:#d3dfda;font-size:13px}.wrap{max-width:760px;margin:auto;padding:15px}.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:-2px}.stat,.panel,.tenant{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px}.stat span{font-size:12px;color:var(--muted)}.stat b{display:block;font-size:22px;margin-top:7px}.tabs{display:flex;gap:8px;overflow:auto;margin:16px 0}.tabs button,.btn{border:0;border-radius:11px;padding:11px 14px;font-weight:700;white-space:nowrap}.tabs button{background:#e7eeea;color:#375149}.tabs button.active,.primary{background:var(--green);color:#fff}.section{display:none}.section.active{display:block}.row{display:flex;gap:9px;align-items:center;justify-content:space-between}.muted{color:var(--muted);font-size:12px}.field{margin:11px 0}.field label{display:block;font-size:12px;color:#53635d;margin-bottom:6px}input,select,textarea{width:100%;border:1px solid #dbe3df;border-radius:10px;padding:12px;background:#fff;font:inherit;font-size:15px;color:var(--ink)}.grid2{display:grid;grid-template-columns:1fr 1fr;gap:9px}.btn{cursor:pointer}.secondary{background:#e9efec;color:#28473e}.danger{background:#fae8e8;color:#a33232}.tenant{margin:10px 0}.tenant h3{margin:0 0 4px;font-size:16px}.pill{font-size:11px;border-radius:20px;padding:5px 8px;background:#eaf2ee;color:#28604c}.pill.late{background:#fae8e8;color:#a33232}.pill.soon{background:#fff2dd;color:#946018}.actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:12px}.actions button{font-size:12px;padding:8px 10px}.empty{text-align:center;color:var(--muted);padding:24px 8px}.notice{background:#fff4df;border:1px solid #f0dfbd;padding:12px;border-radius:12px;font-size:13px;margin-bottom:12px}.hidden{display:none!important}.money{font-variant-numeric:tabular-nums}.footer{color:var(--muted);font-size:11px;text-align:center;padding:22px 8px}
+</style></head>
+<body>
+<header><small>PROPERTY & RENT MANAGEMENT</small><h1>ARAM REAL ESTATE</h1><p>إدارة المستأجرين • العقود • الدفعات • مواعيد الإيجار</p></header>
+<div class="wrap">
+<div class="stats"><div class="stat"><span>عدد المستأجرين</span><b id="sTenants">0</b></div><div class="stat"><span>إيجارات مستحقة هذا الشهر</span><b id="sDue">0</b></div><div class="stat"><span>المبالغ المحصلة — USD</span><b id="sUsd" class="money">$0</b></div><div class="stat"><span>المبالغ المحصلة — IQD</span><b id="sIqd" class="money">0 د.ع</b></div></div>
+<div class="tabs"><button class="active" data-tab="home">الرئيسية</button><button data-tab="tenants">المستأجرون</button><button data-tab="add">إضافة مستأجر</button><button data-tab="payments">الدفعات</button></div>
+<section id="home" class="section active"><div id="alerts"></div>
+<div class="panel" style="margin-bottom:12px">
+  <b>النسخ الاحتياطي وحماية البيانات</b>
+  <p class="muted">احفظ نسخة من بيانات المستأجرين والدفعات في تطبيق «الملفات» أو iCloud Drive، واستعدها عند الحاجة.</p>
+  <div class="actions">
+    <button class="btn primary" type="button" onclick="exportBackup()">تنزيل نسخة احتياطية</button>
+    <button class="btn secondary" type="button" onclick="$('backupFile').click()">استعادة نسخة احتياطية</button>
+  </div>
+  <input id="backupFile" type="file" accept=".json,application/json" class="hidden">
+  <div class="muted" style="margin-top:8px">مهم: احفظ النسخة الاحتياطية دورياً. البيانات الأصلية تبقى محفوظة في هذا المتصفح على جهازك.</div>
+</div>
+<div class="panel"><div class="row"><b>مواعيد الإيجار القادمة</b><span class="muted">خلال 7 أيام والمتأخرة</span></div><div id="upcoming"></div></div><div class="footer">البيانات محفوظة على هذا الجهاز في المتصفح. احتفظ بنسخة احتياطية دورياً.</div></section>
+<section id="tenants" class="section"><div class="row"><b>قائمة المستأجرين</b><input id="search" placeholder="بحث بالاسم أو الشقة" style="max-width:55%;padding:9px"></div><div id="tenantList"></div></section>
+<section id="add" class="section"><div class="panel"><div class="row"><b id="formTitle">إضافة مستأجر جديد</b><span class="muted">بيانات العقد</span></div><form id="tenantForm">
+<input type="hidden" id="editId"><div class="field"><label>اسم المستأجر *</label><input id="name" required placeholder="الاسم الكامل"></div>
+<div class="grid2"><div class="field"><label>رقم الهاتف</label><input id="phone" type="tel" placeholder="07xxxxxxxxx"></div><div class="field"><label>اسم البرج / العقار *</label><input id="building" required placeholder="مثلاً: رامي تاور"></div></div>
+<div class="grid2"><div class="field"><label>رقم الشقة</label><input id="unit" placeholder="مثلاً: 504"></div><div class="field"><label>نوع الشقة</label><input id="unitType" placeholder="1+1"></div></div>
+<div class="grid2"><div class="field"><label>قيمة الإيجار *</label><input id="rent" type="number" min="0" step="any" required placeholder="0"></div><div class="field"><label>العملة</label><select id="currency"><option value="USD">دولار أمريكي (USD)</option><option value="IQD">دينار عراقي (IQD)</option></select></div></div>
+<div class="grid2"><div class="field"><label>بداية العقد</label><input id="start" type="date"></div><div class="field"><label>نهاية العقد</label><input id="end" type="date"></div></div>
+<div class="grid2"><div class="field"><label>دورية دفع الإيجار *</label><select id="interval"><option value="1">شهرياً</option><option value="2">كل شهرين</option><option value="3">كل 3 أشهر</option><option value="6">كل 6 أشهر</option><option value="12">سنوياً</option><option value="custom">فترة مخصصة</option></select></div><div class="field hidden" id="customIntervalWrap"><label>كل كم شهر؟</label><input id="customInterval" type="number" min="1" max="120" value="4"></div></div><div class="field"><label>التذكير قبل الاستحقاق</label><select id="remind"><option value="7">7 أيام</option><option value="3">3 أيام</option><option value="1">يوم واحد</option><option value="0">يوم الاستحقاق فقط</option></select></div>
+<div class="field"><label>ملاحظات</label><textarea id="notes" rows="2" placeholder="ملاحظات إضافية"></textarea></div><div class="actions"><button class="btn primary" type="submit">حفظ بيانات المستأجر</button><button class="btn secondary" type="button" id="cancelEdit">إلغاء</button></div></form></div></section>
+<section id="payments" class="section"><div class="panel"><b>تسجيل دفعة جديدة</b><form id="paymentForm"><div class="field"><label>المستأجر</label><select id="payTenant" required></select></div><div class="grid2"><div class="field"><label>المبلغ المدفوع</label><input id="payAmount" type="number" min="0" step="any" required></div><div class="field"><label>تاريخ الدفع</label><input id="payDate" type="date" required></div></div><div class="field"><label>ملاحظة / عن شهر</label><input id="payNote" placeholder="مثلاً: إيجار شهر كانون الأول"></div><button class="btn primary" type="submit">تسجيل الدفعة</button></form></div><div id="paymentList"></div></section>
+</div>
+<script>
+const $=id=>document.getElementById(id);let tenants=JSON.parse(localStorage.getItem('aram_tenants')||'[]'),payments=JSON.parse(localStorage.getItem('aram_payments')||'[]');const today=new Date();const iso=d=>{let x=new Date(d);return `${x.getFullYear()}-${String(x.getMonth()+1).padStart(2,'0')}-${String(x.getDate()).padStart(2,'0')}`};const fmt=(n,c)=>c==='USD'?'$'+Number(n).toLocaleString('en-US',{maximumFractionDigits:2}):Number(n).toLocaleString('en-US',{maximumFractionDigits:0})+' د.ع';const save=()=>{localStorage.setItem('aram_tenants',JSON.stringify(tenants));localStorage.setItem('aram_payments',JSON.stringify(payments));render()};const escapeHtml=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function dateOnly(v){let [y,m,d]=String(v||'').split('-').map(Number);return v?new Date(y,m-1,d):new Date(today.getFullYear(),today.getMonth(),today.getDate())}
+function addMonthsFromAnchor(anchor,months){let y=anchor.getFullYear(),m=anchor.getMonth()+months,day=anchor.getDate(),last=new Date(y,m+1,0).getDate();return new Date(y,m,Math.min(day,last))}
+function intervalMonths(t){return Math.max(1,Math.min(120,Number(t.interval==='custom'?t.customInterval:t.interval)||1))}
+function nextDue(t){let anchor=dateOnly(t.start),now=new Date(today.getFullYear(),today.getMonth(),today.getDate());let step=intervalMonths(t);if(anchor>=now)return anchor;let months=(now.getFullYear()-anchor.getFullYear())*12+(now.getMonth()-anchor.getMonth());let n=Math.max(0,Math.floor(months/step));let d=addMonthsFromAnchor(anchor,n*step);while(d<now){n++;d=addMonthsFromAnchor(anchor,n*step)}return d}
+function status(t){let d=nextDue(t),diff=Math.ceil((d-new Date(today.getFullYear(),today.getMonth(),today.getDate()))/86400000);return {d,diff,late:diff===0&&today.getDate()>+t.dueDay}}
+function render(){ $('sTenants').textContent=tenants.length;$('sDue').textContent=tenants.filter(t=>{let d=nextDue(t);return d.getMonth()===today.getMonth()&&d.getFullYear()===today.getFullYear()}).length;$('sUsd').textContent=fmt(payments.filter(p=>p.currency==='USD').reduce((a,p)=>a+ +p.amount,0),'USD');$('sIqd').textContent=fmt(payments.filter(p=>p.currency==='IQD').reduce((a,p)=>a+ +p.amount,0),'IQD');
+let due=tenants.map(t=>({t,...status(t)})).sort((a,b)=>a.d-b.d);$('upcoming').innerHTML=due.length?due.map(x=>`<div class="tenant"><div class="row"><div><b>${escapeHtml(x.t.name)}</b><div class="muted">${escapeHtml(x.t.building)} — شقة ${escapeHtml(x.t.unit||'—')}</div></div><span class="pill ${x.diff<=0?'late':x.diff<=7?'soon':''}">${x.diff===0?'موعد اليوم':x.diff<0?'متأخر':`بعد ${x.diff} يوم`}</span></div><div class="muted" style="margin-top:7px">${iso(x.d)} · ${fmt(x.t.rent,x.t.currency)}</div><div class="actions"><button class="btn secondary" onclick="calendarReminder('${x.t.id}')">إضافة للتقويم</button></div></div>`).join(''):'<div class="empty">لا يوجد مستأجرون بعد. أضف أول مستأجر للبدء.</div>';
+let q=($('search').value||'').toLowerCase();let filtered=tenants.filter(t=>(t.name+' '+t.building+' '+t.unit).toLowerCase().includes(q));$('tenantList').innerHTML=filtered.length?filtered.map(t=>`<div class="tenant"><div class="row"><div><h3>${escapeHtml(t.name)}</h3><div class="muted">${escapeHtml(t.building)} · شقة ${escapeHtml(t.unit||'—')} · ${escapeHtml(t.unitType||'')}</div></div><b>${fmt(t.rent,t.currency)}</b></div><div class="muted" style="margin-top:7px">هاتف: ${escapeHtml(t.phone||'—')} · الدفع ${t.interval==='custom'?'كل '+t.customInterval+' أشهر':({'1':'شهرياً','2':'كل شهرين','3':'كل 3 أشهر','6':'كل 6 أشهر','12':'سنوياً'}[String(t.interval)]||'شهرياً')} · الموعد القادم ${iso(nextDue(t))}</div><div class="actions"><button class="btn secondary" onclick="editTenant('${t.id}')">تعديل</button><button class="btn secondary" onclick="calendarReminder('${t.id}')">تذكير بالتقويم</button><button class="btn danger" onclick="deleteTenant('${t.id}')">حذف</button></div></div>`).join(''):'<div class="empty">لا توجد نتائج.</div>';
+$('payTenant').innerHTML=tenants.map(t=>`<option value="${t.id}">${escapeHtml(t.name)} — ${escapeHtml(t.building)} / ${escapeHtml(t.unit||'')}</option>`).join('');$('paymentList').innerHTML=payments.slice().reverse().map(p=>{let t=tenants.find(t=>t.id===p.tenantId);return `<div class="tenant"><div class="row"><b>${escapeHtml(t?.name||'مستأجر محذوف')}</b><b>${fmt(p.amount,p.currency)}</b></div><div class="muted">${escapeHtml(p.date)} · ${escapeHtml(p.note||'دفعة إيجار')}</div><div class="actions"><button class="btn secondary" onclick="receipt('${p.id}')">طباعة وصل</button></div></div>`}).join('')||'<div class="empty">لا توجد دفعات مسجلة.</div>';
+}
+function resetForm(){ $('tenantForm').reset();$('editId').value='';$('formTitle').textContent='إضافة مستأجر جديد' }
+$('tenantForm').addEventListener('submit',e=>{e.preventDefault();let id=$('editId').value||crypto.randomUUID();let t={id,name:$('name').value.trim(),phone:$('phone').value,building:$('building').value.trim(),unit:$('unit').value,unitType:$('unitType').value,rent:+$('rent').value,currency:$('currency').value,start:$('start').value,end:$('end').value,interval:$('interval').value,customInterval:+$('customInterval').value,remind:+$('remind').value,notes:$('notes').value};let i=tenants.findIndex(x=>x.id===id);if(i>=0)tenants[i]=t;else tenants.push(t);resetForm();save();showTab('tenants')});
+function editTenant(id){let t=tenants.find(x=>x.id===id);if(!t)return;for(let k of ['id','name','phone','building','unit','unitType','rent','currency','start','end','interval','customInterval','remind','notes'])$(k==='id'?'editId':k).value=t[k]??(k==='interval'?'1':'');$('customIntervalWrap').classList.toggle('hidden',$('interval').value!=='custom');$('formTitle').textContent='تعديل بيانات المستأجر';showTab('add')}
+function deleteTenant(id){if(!confirm('هل تريد حذف بيانات هذا المستأجر؟'))return;tenants=tenants.filter(t=>t.id!==id);save()}
+$('cancelEdit').onclick=resetForm;$('search').addEventListener('input',render);$('interval').addEventListener('change',()=> $('customIntervalWrap').classList.toggle('hidden',$('interval').value!=='custom'));
+$('paymentForm').addEventListener('submit',e=>{e.preventDefault();let t=tenants.find(t=>t.id===$('payTenant').value);if(!t)return;payments.push({id:crypto.randomUUID(),tenantId:t.id,amount:+$('payAmount').value,currency:t.currency,date:$('payDate').value,note:$('payNote').value});$('payAmount').value='';$('payNote').value='';save()});$('payDate').value=iso(today);
+function showTab(id){document.querySelectorAll('.section').forEach(x=>x.classList.toggle('active',x.id===id));document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('active',x.dataset.tab===id))}document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>showTab(b.dataset.tab));
+function calendarReminder(id){let t=tenants.find(x=>x.id===id);if(!t)return;let d=nextDue(t),start=new Date(d);start.setDate(start.getDate()-(+t.remind||0));let end=new Date(start);end.setHours(end.getHours()+1);const stamp=x=>x.toISOString().replace(/[-:]/g,'').replace(/\.\d{3}/,'');let ics=`BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//ARAM REAL ESTATE//Rent Reminder//EN\r\nBEGIN:VEVENT\r\nUID:${id}-${stamp(start)}@aram-real-estate\r\nDTSTAMP:${stamp(new Date())}\r\nDTSTART:${stamp(start)}\r\nDTEND:${stamp(end)}\r\nSUMMARY:موعد إيجار ${t.name} - ${t.building} ${t.unit||''}\r\nDESCRIPTION:الإيجار ${fmt(t.rent,t.currency)}. موعد الاستحقاق ${iso(d)}\r\nBEGIN:VALARM\r\nTRIGGER:PT0M\r\nACTION:DISPLAY\r\nDESCRIPTION:موعد تذكير الإيجار\r\nEND:VALARM\r\nEND:VEVENT\r\nEND:VCALENDAR`;let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([ics],{type:'text/calendar'}));a.download=`rent-${t.id}.ics`;a.click();URL.revokeObjectURL(a.href)}
+function receipt(id){let p=payments.find(x=>x.id===id),t=tenants.find(x=>x.id===p.tenantId);let w=window.open('','_blank');w.document.write(`<html lang="ar" dir="rtl"><meta charset="utf-8"><title>وصل قبض</title><body style="font-family:Arial;padding:35px"><h2>ARAM REAL ESTATE</h2><h3>وصل استلام إيجار</h3><hr><p>المستأجر: ${escapeHtml(t?.name||'—')}</p><p>العقار: ${escapeHtml(t?.building||'—')} — الشقة: ${escapeHtml(t?.unit||'—')}</p><p>المبلغ: <b>${fmt(p.amount,p.currency)}</b></p><p>التاريخ: ${escapeHtml(p.date)}</p><p>البيان: ${escapeHtml(p.note||'إيجار')}</p><br><p>التوقيع: ________________</p><script>window.print()<\/script></body></html>`);w.document.close()}
+// Backward compatibility for tenants created with the first version.
+tenants=tenants.map(t=>({...t,interval:t.interval||'1',customInterval:t.customInterval||4,start:t.start||iso(today)}));localStorage.setItem('aram_tenants',JSON.stringify(tenants));
+
+function exportBackup(){
+  const data={app:"ARAM REAL ESTATE",version:1,exportedAt:new Date().toISOString(),tenants,payments};
+  const blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement("a");
+  a.href=url;
+  a.download="ARAM-REAL-ESTATE-backup-"+iso(new Date())+".json";
+  document.body.appendChild(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
+$("backupFile").addEventListener("change",async e=>{
+  const file=e.target.files&&e.target.files[0];
+  if(!file)return;
+  try{
+    const data=JSON.parse(await file.text());
+    if(!data||!Array.isArray(data.tenants)||!Array.isArray(data.payments))throw new Error("invalid");
+    if(!confirm("استعادة النسخة ستستبدل بيانات المستأجرين والدفعات الحالية. هل تريد المتابعة؟"))return;
+    tenants=data.tenants;
+    payments=data.payments;
+    tenants=tenants.map(t=>({...t,interval:t.interval||"1",customInterval:t.customInterval||4,start:t.start||iso(today)}));
+    localStorage.setItem("aram_tenants",JSON.stringify(tenants));
+    localStorage.setItem("aram_payments",JSON.stringify(payments));
+    render();
+    alert("تمت استعادة النسخة الاحتياطية بنجاح.");
+  }catch(err){
+    alert("تعذر قراءة الملف. اختر نسخة احتياطية صحيحة من تطبيق ARAM REAL ESTATE.");
+  }finally{e.target.value="";}
+});
+
+render();
+</script></body></html>
